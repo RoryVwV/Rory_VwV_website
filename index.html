@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Art Price List</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-start: #0f0f14;
+            --bg-mid: #1a1a24;
+            --bg-end: #2a1f14;
+            --card-bg: rgba(30, 30, 36, 0.85);
+            --accent-color: #d4af37;
+            --accent-glow: rgba(212, 175, 55, 0.35);
+            --text-main: #ffffff;
+            --text-dim: #b8b8c0;
+            --border-radius: 14px;
+            --donate-color: #e85d75;
+            --donate-glow: rgba(232, 93, 117, 0.35);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html { min-height: 100%; }
+
+        body {
+            background: linear-gradient(160deg, var(--bg-start) 0%, var(--bg-mid) 45%, var(--bg-end) 100%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            line-height: 1.5;
+            overflow-x: hidden;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        #app {
+            padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Welcome Screen */
+        #welcome-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+            width: 100%;
+            gap: 28px;
+            text-align: center;
+            padding: 0 10px;
+        }
+
+        #welcome-screen h1 {
+            font-size: clamp(1.8rem, 7vw, 2.6rem);
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 18px var(--accent-glow);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .lang-btn {
+            padding: 15px 42px;
+            font-size: 18px;
+            border: 2px solid var(--accent-color);
+            background: rgba(212, 175, 55, 0.08);
+            color: var(--text-main);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        .lang-btn:active {
+            transform: scale(0.95);
+            background: var(--accent-color);
+            color: #1a1a1a;
+        }
+
+        /* Main Content */
+        #main-content {
+            display: none;
+            width: 100%;
+            max-width: 500px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Language Switcher */
+        #lang-switcher {
+            position: fixed;
+            top: calc(14px + env(safe-area-inset-top));
+            right: 14px;
+            z-index: 50;
+            padding: 10px 18px;
+            border: 1.5px solid var(--accent-color);
+            border-radius: 22px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            background: rgba(30, 30, 36, 0.95);
+            color: var(--accent-color);
+            cursor: pointer;
+            box-shadow: 0 0 0 3px var(--accent-glow), 0 6px 20px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        #lang-switcher:active {
+            transform: scale(0.94);
+            box-shadow: 0 0 0 5px var(--accent-glow), 0 4px 14px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Cards & Sections */
+        .price-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+            border-left: 4px solid var(--accent-color);
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            font-size: 16px;
+            flex-wrap: wrap;
+        }
+
+        .price-item span:last-child {
+            font-weight: 600;
+            white-space: nowrap;
+            color: var(--accent-color);
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            color: var(--accent-color);
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            line-height: 1.3;
+        }
+
+        .section-title {
+            margin: 20px 0 10px;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+            padding-bottom: 5px;
+            color: var(--accent-color);
+        }
+
+        .detail-item {
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-dim);
+        }
+
+        .highlight { color: var(--accent-color); font-weight: bold; }
+
+        /* Language Visibility */
+        .lang-block { display: none; }
+        .active-lang { display: block; }
+
+        /* Footer Contact Button */
+        .footer-contact { margin-top: 22px; margin-bottom: 10px; }
+
+        .footer-contact a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 16px 20px;
+            background: linear-gradient(135deg, var(--accent-color), #b8952e);
+            color: #141414;
+            font-size: 16px;
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            box-shadow: 0 6px 22px var(--accent-glow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .footer-contact a:active {
+            transform: scale(0.97);
+            box-shadow: 0 3px 12px var(--accent-glow);
+        }
+
+        /* Gallery & Donate Buttons */
+        .gallery-btn-wrap,
+        .donate-btn-wrap {
+            margin-top: 14px;
+            margin-bottom: 6px;
+        }
+
+        .gallery-btn,
+        .donate-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 16px 20px;
+            background: transparent;
+            border: 2px solid var(--accent-color);
+            color: var(--accent-color);
+            font-size: 16px;
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            box-shadow: 0 0 0 3px var(--accent-glow), 0 6px 20px rgba(0, 0, 0, 0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .gallery-btn:active,
+        .donate-btn:active {
+            transform: scale(0.97);
+            background: rgba(212, 175, 55, 0.15);
+            box-shadow: 0 0 0 5px var(--accent-glow), 0 3px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Donate button special */
+        .donate-btn {
+            border-color: var(--donate-color);
+            color: var(--donate-color);
+            box-shadow: 0 0 0 3px var(--donate-glow), 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .donate-btn:active {
+            background: rgba(232, 93, 117, 0.15);
+            box-shadow: 0 0 0 5px var(--donate-glow), 0 3px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Gallery Page & Donate Page */
+        #gallery-page,
+        #donate-page {
+            display: none;
+            width: 100%;
+            max-width: 500px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-top: 10px;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border: 1.5px solid var(--accent-color);
+            border-radius: 50%;
+            background: rgba(30, 30, 36, 0.9);
+            color: var(--accent-color);
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 0 0 2px var(--accent-glow);
+            transition: transform 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .back-btn:active { transform: scale(0.9); }
+
+        .page-header h1 {
+            font-size: 1.4rem;
+            color: var(--accent-color);
+            line-height: 1.2;
+        }
+
+        /* Donate Page */
+        #donate-page .page-header h1 { color: var(--donate-color); }
+        #donate-page .back-btn {
+            border-color: var(--donate-color);
+            color: var(--donate-color);
+            box-shadow: 0 0 0 2px var(--donate-glow);
+        }
+
+        .donate-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+            border-left: 4px solid var(--donate-color);
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            text-align: center;
+        }
+
+        .donate-card h2 {
+            color: var(--donate-color);
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .donate-desc {
+            font-size: 14px;
+            color: var(--text-dim);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .donate-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 18px 20px;
+            background: linear-gradient(135deg, var(--donate-color), #b8405a);
+            color: #fff;
+            font-size: 17px;
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            box-shadow: 0 6px 22px var(--donate-glow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .donate-link:active {
+            transform: scale(0.97);
+            box-shadow: 0 3px 12px var(--donate-glow);
+        }
+
+        .donate-note {
+            margin-top: 14px;
+            font-size: 13px;
+            color: var(--text-dim);
+            font-style: italic;
+        }
+
+        /* Social Cards */
+        .social-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--card-bg);
+            padding: 16px 18px;
+            border-radius: var(--border-radius);
+            margin-bottom: 12px;
+            border-left: 4px solid var(--accent-color);
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+            text-decoration: none;
+            color: var(--text-main);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .social-card:active {
+            transform: scale(0.98);
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .social-icon {
+            font-size: 26px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(212, 175, 55, 0.12);
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .social-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .social-name { font-weight: 700; font-size: 16px; color: var(--accent-color); }
+        .social-url { font-size: 13px; color: var(--text-dim); word-break: break-all; }
+        .social-arrow { margin-left: auto; color: var(--accent-color); font-size: 18px; flex-shrink: 0; }
+
+        /* Hidden helper */
+        .hidden { display: none !important; }
+
+        /* Small screens */
+        @media (max-width: 380px) {
+            .price-item { font-size: 15px; }
+            .detail-item { font-size: 13px; }
+            .lang-btn { padding: 13px 30px; font-size: 16px; }
+            #lang-switcher { padding: 8px 14px; font-size: 13px; }
+            .social-card { padding: 14px; }
+            .social-name { font-size: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- Welcome Screen -->
+    <div id="welcome-screen">
+        <h1>🍬 Price List 🍬</h1>
+        <div class="btn-group">
+            <button class="lang-btn" onclick="initApp('ru')">Русский</button>
+            <button class="lang-btn" onclick="initApp('en')">English</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content">
+        <button id="lang-switcher" onclick="toggleLanguage()">EN ⇄ RU</button>
+
+        <!-- Russian Version -->
+        <div id="ru-content" class="lang-block">
+            <div class="price-card">
+                <h2>🍬 Прайс-лист 🍬</h2>
+                <div class="price-item"><span>🍊 По плечи:</span> <span>1 000 ₽</span></div>
+                <div class="price-item"><span>🍋 По пояс:</span> <span>2 000 ₽</span></div>
+                <div class="price-item"><span>🍆 В полный рост:</span> <span>2 500 ₽</span></div>
+            </div>
+
+            <div class="price-card">
+                <h2>📊 Дополнительные опции</h2>
+                <div class="detail-item">✨ Сложная одежда / аксессуары — уточняется при заказе.</div>
+                <div class="detail-item">🖼 Сложный фон или элементы — обсуждается отдельно.</div>
+                <div class="detail-item">🎨 Очень сложная окраска — доплата в зависимости от сложности.</div>
+                <div class="detail-item">🔥 NSFW — +100 ₽ к базовой цене.</div>
+                <div class="detail-item">💎 Фетиш-контент — цена обсуждается индивидуально.</div>
+                <div class="detail-item">👥 Дополнительные персонажи — 100% от базы за каждого.</div>
+            </div>
+
+            <div class="price-card">
+                <h2>📜 Подробные правила</h2>
+                <div class="section-title">Правки 😔</div>
+                <div class="detail-item">Бесплатные правки — только на этапе скетча (в разумных пределах).</div>
+                <div class="detail-item">На этапе покраса/рендера — мелкие правки (цвет, детали) смотря от сложности.</div>
+                <div class="detail-item">Значительные правки после утверждения скетча — оплачиваются дополнительно.</div>
+
+                <div class="section-title">Сроки выполнения ☕️</div>
+                <div class="detail-item">Стандартный срок: от 7 до 14 дней.</div>
+                <div class="detail-item">Точный срок сообщаю после утверждения всех референсов и оплаты.</div>
+
+                <div class="section-title">Оплата 🥶</div>
+                <div class="detail-item">Предоплата — 50% от итоговой стоимости перед началом работы.</div>
+                <div class="detail-item">Оставшиеся 50% — после полного завершения, перед отправкой финальной версии.</div>
+                <div class="detail-item">Во время покраса/рендера я отправляю промежуточные версии с водяным знаком.</div>
+                <div class="detail-item">Способы оплаты: СБП, Сбербанк, Т.Банк, Альфа Банк, ПСБ, ВТБ, Qplus/Киви (10%), Бусти (10%).</div>
+                <div class="detail-item">После оплаты возврат средств не производится, так как вы получаете ГОТОВЫЙ АРТ =D</div>
+
+                <div class="section-title">Я не рисую: 😎</div>
+                <div class="detail-item">Людей, Лоли / шота, любые сексуальные образы несовершеннолетних.</div>
+                <div class="detail-item">Зоофилию, некрофилию, guro/extreme gore и т.д.</div>
+                <div class="detail-item">Политическую, религиозную или оскорбительную пропаганду.</div>
+
+                <div class="section-title">Портфолио и публикация 💃</div>
+                <div class="detail-item">Я имею право публиковать работу в своём портфолио и соцсетях.</div>
+                <div class="detail-item">Если заказ должен остаться в секрете — предупредите заранее.</div>
+
+                <div class="section-title">Референсы 👌</div>
+                <div class="detail-item">Чем больше качественных референсов (поза, одежда, цвет, характер), тем лучше результат.</div>
+
+                <div class="section-title">Общение 💃</div>
+                <div class="detail-item">Основное общение в тг @rory_vwv</div>
+
+                <div class="section-title">Финальные файлы 😺</div>
+                <div class="detail-item">Стандартно выдаю: PNG (высокое разрешение).</div>
+
+                <div class="section-title">Заказ референс-листа ✍️</div>
+                <div class="detail-item">Оценивается как обычный арт по стандартному прайсу, без дополнительных скидок.</div>
+            </div>
+
+            <div class="footer-contact">
+                <a href="https://t.me/Rory_VwV" target="_blank" rel="noopener">💬 Свяжитесь со мной: @rory_vwv</a>
+            </div>
+
+            <div class="donate-btn-wrap">
+                <button class="donate-btn" onclick="showDonate('ru')">💝 Поддержать / Донат</button>
+            </div>
+
+            <div class="gallery-btn-wrap">
+                <button class="gallery-btn" onclick="showGallery('ru')">🖼 Мои галереи</button>
+            </div>
+        </div>
+
+        <!-- English Version -->
+        <div id="en-content" class="lang-block">
+            <div class="price-card">
+                <h2>🍬 Price List 🍬</h2>
+                <div class="price-item"><span>🍊 Bust / By shoulders:</span> <span>$13</span></div>
+                <div class="price-item"><span>🍋 Half-body / By waist:</span> <span>$26</span></div>
+                <div class="price-item"><span>🍆 Full body:</span> <span>$32</span></div>
+            </div>
+
+            <div class="price-card">
+                <h2>📊 Additional Options & Fees</h2>
+                <div class="detail-item">✨ Complex clothing / accessories — price clarified individually.</div>
+                <div class="detail-item">🖼 Complex background or elements — discussed separately.</div>
+                <div class="detail-item">🎨 Very complex coloring — additional fee depending on complexity.</div>
+                <div class="detail-item">🔥 NSFW — +$2 to the base price.</div>
+                <div class="detail-item">💎 Fetish content — price discussed individually.</div>
+                <div class="detail-item">👥 Additional characters — 100% of the base price for each extra character.</div>
+            </div>
+
+            <div class="price-card">
+                <h2>📜 Detailed Order Rules</h2>
+                <div class="section-title">Revisions 😔</div>
+                <div class="detail-item">Free revisions — only at the sketch stage (within reasonable limits).</div>
+                <div class="detail-item">At the render stage — minor revisions depending on complexity.</div>
+                <div class="detail-item">Significant changes after sketch approval — paid additionally.</div>
+
+                <div class="section-title">Deadlines ☕️</div>
+                <div class="detail-item">Standard deadline: 7 to 14 days.</div>
+                <div class="detail-item">Exact deadline will be communicated after reference approval and payment.</div>
+
+                <div class="section-title">Payment 😎</div>
+                <div class="detail-item">Full prepayment of 100% is required via Hipolink (Visa, Mastercard, PayPal etc.).</div>
+                <div class="detail-item">You receive the full high-resolution version upon completion.</div>
+                <div class="detail-item">No refunds are provided after payment, as you receive a FINISHED ARTWORK in the end =D</div>
+
+                <div class="section-title">I do not draw 😎</div>
+                <div class="detail-item">Loli / shota, any sexualization of minors.</div>
+                <div class="detail-item">Zoophilia, necrophilia, guro/extreme gore, etc.</div>
+                <div class="detail-item">Political, religious or offensive propaganda.</div>
+
+                <div class="section-title">Portfolio & Publication 💃</div>
+                <div class="detail-item">I reserve the right to post the artwork in my portfolio and social media.</div>
+                <div class="detail-item">If the order must remain private — please warn me in advance.</div>
+
+                <div class="section-title">References 👌</div>
+                <div class="detail-item">The more high-quality references you provide, the better the result will be.</div>
+
+                <div class="section-title">Communication 💃</div>
+                <div class="detail-item">Main communication in TG: @rory_vwv</div>
+
+                <div class="section-title">Final Files 😺</div>
+                <div class="detail-item">Standard delivery: PNG (high resolution).</div>
+
+                <div class="section-title">Reference sheet orders ✍️</div>
+                <div class="detail-item">Priced as a regular art piece at standard rates, without any additional discounts.</div>
+            </div>
+
+            <div class="footer-contact">
+                <a href="https://t.me/Rory_VwV" target="_blank" rel="noopener">💬 Contact me: @rory_vwv</a>
+            </div>
+
+            <div class="donate-btn-wrap">
+                <button class="donate-btn" onclick="showDonate('en')">💝 Support / Donate</button>
+            </div>
+
+            <div class="gallery-btn-wrap">
+                <button class="gallery-btn" onclick="showGallery('en')">🖼 My Galleries</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gallery Page -->
+    <div id="gallery-page">
+        <div class="page-header">
+            <button class="back-btn" onclick="hidePage('gallery-page')">←</button>
+            <h1 id="gallery-title">🖼 Мои галереи</h1>
+        </div>
+
+        <a class="social-card" href="https://t.me/rorinaabyss" target="_blank" rel="noopener">
+            <div class="social-icon">✈️</div>
+            <div class="social-info">
+                <span class="social-name">Telegram Channel</span>
+                <span class="social-url">t.me/rorinaabyss</span>
+            </div>
+            <span class="social-arrow">↗</span>
+        </a>
+
+        <a class="social-card" href="https://www.furaffinity.net/user/roryvwv" target="_blank" rel="noopener">
+            <div class="social-icon">🐾</div>
+            <div class="social-info">
+                <span class="social-name">Fur Affinity</span>
+                <span class="social-url">furaffinity.net/user/roryvwv</span>
+            </div>
+            <span class="social-arrow">↗</span>
+        </a>
+
+        <a class="social-card" href="https://e621.net/users/1885654" target="_blank" rel="noopener">
+            <div class="social-icon">🦊</div>
+            <div class="social-info">
+                <span class="social-name">e621</span>
+                <span class="social-url">e621.net/users/1885654</span>
+            </div>
+            <span class="social-arrow">↗</span>
+        </a>
+
+        <a class="social-card" href="https://x.com/Rory_VwV" target="_blank" rel="noopener">
+            <div class="social-icon">𝕏</div>
+            <div class="social-info">
+                <span class="social-name">X (Twitter)</span>
+                <span class="social-url">x.com/Rory_VwV</span>
+            </div>
+            <span class="social-arrow">↗</span>
+        </a>
+
+        <a class="social-card" href="https://bsky.app/profile/roryvwv.bsky.social" target="_blank" rel="noopener">
+            <div class="social-icon">🦋</div>
+            <div class="social-info">
+                <span class="social-name">Bluesky</span>
+                <span class="social-url">bsky.app/profile/roryvwv.bsky.social</span>
+            </div>
+            <span class="social-arrow">↗</span>
+        </a>
+    </div>
+
+    <!-- Donate Page -->
+    <div id="donate-page">
+        <div class="page-header">
+            <button class="back-btn" onclick="hidePage('donate-page')">←</button>
+            <h1 id="donate-title">💝 Донат</h1>
+        </div>
+
+        <!-- Russian Donate -->
+        <div id="donate-ru" class="lang-block">
+            <div class="donate-card">
+                <h2>💝 Поддержать меня</h2>
+                <p class="donate-desc">Единственный способ доната — через Hipolink. Спасибо за вашу поддержку! 💖</p>
+                <a class="donate-link" href="https://hipolink.net/rory_vwv" target="_blank" rel="noopener">💝 Донат на Hipolink</a>
+                <p class="donate-note">После перевода напишите в тг @rory_vwv — я подтвержу получение.</p>
+            </div>
+        </div>
+
+        <!-- English Donate -->
+        <div id="donate-en" class="lang-block">
+            <div class="donate-card">
+                <h2>💝 Support Me</h2>
+                <p class="donate-desc">The only way to donate is via Hipolink. Thank you for your support! 💖</p>
+                <a class="donate-link" href="https://hipolink.net/rory_vwv" target="_blank" rel="noopener">💝 Donate on Hipolink</a>
+                <p class="donate-note">After donating, message me on TG @rory_vwv and I'll confirm receipt.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const webApp = window.Telegram.WebApp;
+    if (webApp && webApp.expand) {
+        webApp.expand();
+    }
+
+    let currentLang = 'ru';
+
+    function initApp(lang) {
+        document.getElementById('welcome-screen').style.display = 'none';
+        document.getElementById('main-content').style.display = 'block';
+        currentLang = lang;
+        applyLanguage(lang);
+        updateLanguageDisplay();
+    }
+
+    function applyLanguage(lang) {
+        const ruContent = document.getElementById('ru-content');
+        const enContent = document.getElementById('en-content');
+        if (lang === 'ru') {
+            ruContent.classList.add('active-lang');
+            enContent.classList.remove('active-lang');
+        } else {
+            enContent.classList.add('active-lang');
+            ruContent.classList.remove('active-lang');
+        }
+    }
+
+    function toggleLanguage() {
+        currentLang = currentLang === 'ru' ? 'en' : 'ru';
+        applyLanguage(currentLang);
+        updateLanguageDisplay();
+    }
+
+    function updateLanguageDisplay() {
+        const switcher = document.getElementById('lang-switcher');
+        if (currentLang === 'ru') {
+            switcher.innerText = 'EN ⇄ RU';
+        } else {
+            switcher.innerText = 'RU ⇄ EN';
+        }
+    }
+
+    function showGallery(lang) {
+        document.getElementById('main-content').style.display = 'none';
+        document.getElementById('gallery-page').style.display = 'block';
+        document.getElementById('lang-switcher').style.display = 'none';
+        document.getElementById('gallery-title').innerText = lang === 'ru' ? '🖼 Мои галереи' : '🖼 My Galleries';
+    }
+
+    function showDonate(lang) {
+        document.getElementById('main-content').style.display = 'none';
+        document.getElementById('donate-page').style.display = 'block';
+        document.getElementById('lang-switcher').style.display = 'none';
+        document.getElementById('donate-title').innerText = lang === 'ru' ? '💝 Донат' : '💝 Donate';
+
+        const donateRu = document.getElementById('donate-ru');
+        const donateEn = document.getElementById('donate-en');
+        if (lang === 'ru') {
+            donateRu.classList.add('active-lang');
+            donateEn.classList.remove('active-lang');
+        } else {
+            donateEn.classList.add('active-lang');
+            donateRu.classList.remove('active-lang');
+        }
+    }
+
+    function hidePage(pageId) {
+        document.getElementById(pageId).style.display = 'none';
+        document.getElementById('main-content').style.display = 'block';
+        document.getElementById('lang-switcher').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
