@@ -613,6 +613,12 @@
             gap: 8px;
             line-height: 1.3;
             text-shadow: 0 2px 18px var(--accent-glow);
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            cursor: default;
         }
         .wiggle-emoji {
             display: inline-block;
@@ -837,6 +843,8 @@
             color: var(--accent-color);
             line-height: 1.2;
             text-shadow: 0 2px 18px var(--accent-glow);
+            -webkit-user-select: none;
+            user-select: none;
         }
         #donate-page .page-header h1 { color: var(--donate-color); }
         #donate-page .back-btn {
@@ -1000,7 +1008,7 @@
 <div id="reading-progress"></div>
 <div id="section-indicator"></div>
 
-<div id="debug-season" class="">
+<div id="debug-season" class="debug-on">
     <span class="dbg-label" id="debug-season-label">Сезон:</span>
     <button data-mode="gold" onclick="setSeasonMode('gold', this)">1</button>
     <button data-mode="snow" onclick="setSeasonMode('snow', this)">2</button>
